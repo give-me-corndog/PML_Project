@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student dropout risk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF1F4;--surface:#fff;--ink:#16212D;--mute:#5B6877;--line:#D5DBE2;--accent:#1F5F8B;--risk:#B4472B;--safe:#2E7D5B;--wash:#E4EAF0}
+@media(prefers-color-scheme:dark){:root{--bg:#10171E;--surface:#18222C;--ink:#E7ECF1;--mute:#9AA7B5;--line:#2B3947;--accent:#6AAFDC;--risk:#E58A6C;--safe:#58B48C;--wash:#1F2C38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;margin:0}
+h1{font-size:28px}h2{font-size:21px}h3{font-size:17px}
+.app{display:grid;grid-template-columns:310px 1fr;gap:24px;max-width:1200px;margin:0 auto;padding:24px}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static!important}}
+header{grid-column:1/-1}
+header p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px}
+aside{align-self:start;position:sticky;top:16px;display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+.opt small{display:block;color:var(--mute);font-size:12.5px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--wash)}
+.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+code{font:12.5px ui-monospace,Menlo,monospace;word-break:break-all;color:var(--mute)}
+.status{font-size:13px;color:var(--mute);margin:6px 0 0}
+input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+input:focus-visible,select:focus-visible,button:focus-visible,.drop:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:600;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:9px 16px;cursor:pointer}
+@media(prefers-color-scheme:dark){button{color:#0B141B}}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute);padding:8px 14px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.drop{display:block;border:2px dashed var(--line);border-radius:8px;padding:28px;text-align:center;cursor:pointer;color:var(--mute)}
+.drop.over{border-color:var(--accent);background:var(--wash)}
+.drop input{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 14px}
+.field label{display:block;font-size:13px;font-weight:500;margin-bottom:3px}
+.field small{color:var(--mute);font-size:12px}
+.err{color:var(--risk)}.ok{color:var(--safe)}
+.mt{margin-top:16px}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--wash);overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--risk)}
+.meter b{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--ink);opacity:.55}
+.big{font:600 40px/1 Newsreader,Georgia,serif}
+.row{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.tag.d{color:var(--risk)}.tag.g{color:var(--safe)}
+.contrib{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr 60px;gap:8px;align-items:center;font-size:13.5px;margin:4px 0}
+.track{position:relative;height:10px;background:var(--wash);border-radius:5px}
+.track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mute)}
+.track i{position:absolute;top:0;bottom:0}
+.track i.p{left:50%;background:var(--risk);border-radius:0 5px 5px 0}
+.track i.n{right:50%;background:var(--safe);border-radius:5px 0 0 5px}
+.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td .meter{width:140px;height:10px;display:inline-block;vertical-align:middle;margin-right:8px}
+.scroll{overflow-x:auto}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.hint{color:var(--mute);font-size:13px}
+ul.plain{padding-left:18px;margin:6px 0}
+.cmp{display:grid;grid-template-columns:120px 1fr 64px;gap:10px;align-items:center;margin:6px 0}
+.cmp .meter{height:12px}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .4s}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Student dropout risk</h1>
+  <p>Pick the model and the student's semester, then score a whole CSV or one student at a time. Risk is the model's estimated probability that the student drops out; 50% or higher is flagged.</p>
+</header>
+
+<aside>
+  <div class="panel">
+    <fieldset><legend>Model family</legend><div id="models"></div></fieldset>
+    <fieldset><legend>Student's semester</legend><div id="stages"></div></fieldset>
+    <div class="hint">Model file used</div>
+    <code id="path"></code>
+  </div>
+  <div class="panel">
+    <label for="api" class="hint">API address</label>
+    <input id="api" type="text" value="http://127.0.0.1:8000">
+    <p class="status" id="health">Checking connection…</p>
+  </div>
+</aside>
+
+<main class="panel">
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-csv" aria-selected="true">Upload CSV</button>
+    <button role="tab" id="t-man" aria-selected="false">Enter manually</button>
+  </div>
+
+  <section id="p-csv">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".csv,text/csv">
+      <strong id="fname">Choose a CSV file or drop it here</strong><br>
+      <span class="hint">Comma or semicolon separated, with the column headings of the student dataset.</span>
+    </label>
+    <p id="csvstatus" class="status"></p>
+    <div class="bar"><button id="run" disabled>Predict for all rows</button><span id="prog" class="hint"></span></div>
+    <div id="csvout"></div>
+  </section>
+
+  <section id="p-man" hidden>
+    <form id="mform">
+      <div class="grid" id="fields"></div>
+      <div class="bar"><button type="submit">Predict</button><button type="button" class="ghost" id="reset">Reset to typical student</button></div>
+    </form>
+    <div id="manout"></div>
+  </section>
+</main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MODELS = [
+  {id:'xgboost', name:'XGBoost', dir:'XGBoost_Models', file:'xgboost'},
+  {id:'adaboost', name:'AdaBoost', dir:'AdaBoost_Models', file:'adaboost'},
+  {id:'rf', name:'Random Forest', dir:'RandomForest_Models', file:'randomforest'},
+  {id:'linearboost', name:'LinearBoost', dir:'LinearBoost_Models', file:'linearboost'},
+];
+const STAGES = [
+  {id:1, name:'1st semester', suffix:'1stsem', note:'Enrolment data only'},
+  {id:2, name:'2nd semester', suffix:'2ndsem', note:'Adds 1st-semester results'},
+  {id:3, name:'3rd semester onwards', suffix:'3rdsem', note:'Adds 1st and 2nd-semester results'},
+];
+const S = {model:'xgboost', stage:3, schemas:{}, csv:null, results:null, manual:{}};
+const pct = p => (p*100).toFixed(1) + '%';
+const modelName = id => (MODELS.find(m => m.id === id) || {name:id}).name;
+
+/* ---------- API ---------- */
+async function api(path, body) {
+  const base = $('#api').value.trim().replace(/\/$/, '');
+  let r;
+  try { r = await fetch(base + path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : undefined); }
+  catch { throw new Error('Cannot reach the API at ' + base + '. Start it with: uvicorn api.main:app'); }
+  const data = await r.json().catch(() => null);
+  if (!r.ok) {
+    const d = data && data.detail;
+    throw new Error(Array.isArray(d) ? d.map(x => x.msg).join('; ') : (d || 'Request failed (' + r.status + ')'));
+  }
+  return data;
+}
+async function schema(stage) { return S.schemas[stage] || (S.schemas[stage] = await api('/schema/' + stage)); }
+async function checkHealth() {
+  try { const h = await api('/health'); $('#health').className = 'status ok'; $('#health').textContent = 'Connected: ' + h.models_loaded + ' models loaded' + (h.results_loaded ? '' : ' (benchmark results not generated)'); }
+  catch (e) { $('#health').className = 'status err'; $('#health').textContent = e.message; }
+}
+
+/* ---------- selection ---------- */
+function drawSelectors() {
+  $('#models').innerHTML = MODELS.map(m => `<label class="opt"><input type="radio" name="model" value="${m.id}" ${m.id === S.model ? 'checked' : ''}><span>${m.name}${m.note ? `<small>${m.note}</small>` : ''}</span></label>`).join('');
+  $('#stages').innerHTML = STAGES.map(s => `<label class="opt"><input type="radio" name="stage" value="${s.id}" ${s.id === S.stage ? 'checked' : ''}><span>${s.name}<small>${s.note}</small></span></label>`).join('');
+  updatePath();
+}
+function updatePath() {
+  const m = MODELS.find(x => x.id === S.model), st = STAGES.find(x => x.id === S.stage);
+  $('#path').textContent = m.dir ? `Models/${m.dir}/${m.file}_${st.suffix}.joblib` : 'Average of the four models for this semester';
+}
+function onSelect() {
+  S.model = document.querySelector('input[name=model]:checked').value;
+  S.stage = +document.querySelector('input[name=stage]:checked').value;
+  updatePath();
+  S.results = null; $('#csvout').innerHTML = ''; $('#manout').innerHTML = '';
+  checkCSV(); buildForm();
+}
+$('#models').addEventListener('change', onSelect);
+$('#stages').addEventListener('change', onSelect);
+$('#api').addEventListener('change', () => { S.schemas = {}; checkHealth(); checkCSV(); buildForm(); });
+
+function showTab(t) {
+  $('#p-csv').hidden = t !== 'csv'; $('#p-man').hidden = t !== 'man';
+  $('#t-csv').setAttribute('aria-selected', t === 'csv'); $('#t-man').setAttribute('aria-selected', t === 'man');
+}
+$('#t-csv').onclick = () => showTab('csv');
+$('#t-man').onclick = () => showTab('man');
+
+/* ---------- CSV ---------- */
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/, 1)[0];
+  const d = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); cell = ''; rows.push(row); row = []; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+async function loadFile(file) {
+  if (!file) return;
+  const rows = parseCSV(await file.text());
+  if (rows.length < 2) { S.csv = null; $('#csvstatus').className = 'status err'; $('#csvstatus').textContent = 'The file needs a header row and at least one student row.'; $('#run').disabled = true; return; }
+  S.csv = {name:file.name, headers:rows[0].map(h => h.trim()), data:rows.slice(1)};
+  $('#fname').textContent = file.name;
+  S.results = null; $('#csvout').innerHTML = '';
+  checkCSV();
+}
+async function checkCSV() {
+  const st = $('#csvstatus'), run = $('#run');
+  if (!S.csv) { st.textContent = ''; run.disabled = true; return; }
+  try {
+    const names = (await schema(S.stage)).features.map(f => f.name);
+    const missing = names.filter(n => !S.csv.headers.includes(n));
+    if (missing.length) {
+      st.className = 'status err';
+      st.innerHTML = `Missing ${missing.length} column${missing.length > 1 ? 's' : ''} needed for ${STAGES[S.stage-1].name}:<ul class="plain">${missing.map(m => `<li>${esc(m)}</li>`).join('')}</ul>`;
+      run.disabled = true;
+    } else {
+      st.className = 'status ok';
+      st.textContent = `${S.csv.data.length} students ready. ${names.length} columns will be used; any others are ignored.`;
+      run.disabled = false;
+    }
+  } catch (e) { st.className = 'status err'; st.textContent = e.message; run.disabled = true; }
+}
+const drop = $('#drop');
+$('#file').onchange = e => loadFile(e.target.files[0]);
+['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+
+$('#run').onclick = async () => {
+  const btn = $('#run'); btn.disabled = true;
+  try {
+    const names = (await schema(S.stage)).features.map(f => f.name);
+    const idx = names.map(n => S.csv.headers.indexOf(n));
+    const rows = S.csv.data.map(r => Object.fromEntries(names.map((n, k) => {
+      const v = (r[idx[k]] ?? '').trim();
+      return [n, v === '' || isNaN(Number(v)) ? null : Number(v)];
+    })));
+    const items = [], stage = S.stage, model = S.model;
+    for (let i = 0; i < rows.length; i += 500) {
+      $('#prog').textContent = `Scoring ${Math.min(i + 500, rows.length)} of ${rows.length}…`;
+      const out = await api('/predict_batch', {stage, model, rows:rows.slice(i, i + 500)});
+      out.results.forEach(x => items.push({...x, row:i + x.row + 1}));
+    }
+    $('#prog').textContent = '';
+    S.results = {items, stage, model, sort:'risk', flaggedOnly:false};
+    renderResults();
+  } catch (e) { $('#prog').textContent = ''; $('#csvout').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  btn.disabled = false;
+};
+
+function renderResults() {
+  const R = S.results; if (!R) return;
+  const ok = R.items.filter(x => x.p_dropout != null), flagged = ok.filter(x => x.label === 'Dropout');
+  const bad = R.items.length - ok.length;
+  let list = R.flaggedOnly ? flagged : R.items.slice();
+  list.sort(R.sort === 'risk' ? (a, b) => (b.p_dropout ?? -1) - (a.p_dropout ?? -1) : (a, b) => a.row - b.row);
+  const shown = list.slice(0, 500);
+  $('#csvout').innerHTML = `
+    <h2>${flagged.length} of ${ok.length} students flagged as likely to drop out</h2>
+    <p class="hint">${modelName(R.model)}, ${STAGES[R.stage-1].name}.${bad ? ` <span class="err">${bad} row${bad > 1 ? 's' : ''} could not be scored (see Notes).</span>` : ''}</p>
+    <div class="bar">
+      <label><input type="checkbox" id="fo" ${R.flaggedOnly ? 'checked' : ''}> Show flagged only</label>
+      <label>Sort by <select id="so" style="width:auto"><option value="risk" ${R.sort === 'risk' ? 'selected' : ''}>Highest risk</option><option value="row" ${R.sort === 'row' ? 'selected' : ''}>CSV order</option></select></label>
+      <button class="ghost" id="dl">Download results as CSV</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Row</th><th>Risk</th><th>Prediction</th><th>Notes</th></tr></thead><tbody>
+    ${shown.map(x => x.p_dropout == null
+      ? `<tr><td>${x.row}</td><td>–</td><td>–</td><td class="err">${esc(x.error)}</td></tr>`
+      : `<tr><td>${x.row}</td><td><span class="meter"><i style="width:${x.p_dropout*100}%"></i><b></b></span>${pct(x.p_dropout)}</td><td><span class="tag ${x.label === 'Dropout' ? 'd' : 'g'}">${x.label}</span></td><td></td></tr>`).join('')}
+    </tbody></table></div>
+    ${list.length > shown.length ? `<p class="hint">Showing the first ${shown.length} of ${list.length}. The download has every row.</p>` : ''}`;
+  $('#fo').onchange = e => { R.flaggedOnly = e.target.checked; renderResults(); };
+  $('#so').onchange = e => { R.sort = e.target.value; renderResults(); };
+  $('#dl').onclick = downloadResults;
+}
+function downloadResults() {
+  const R = S.results, q = v => /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const byRow = new Map(R.items.map(x => [x.row, x]));
+  const lines = [[...S.csv.headers, 'p_dropout', 'predicted_label', 'error'].map(q).join(',')];
+  S.csv.data.forEach((r, i) => {
+    const x = byRow.get(i + 1) || {};
+    lines.push([...S.csv.headers.map((_, k) => r[k] ?? ''), x.p_dropout ?? '', x.label ?? '', x.error ?? ''].map(v => q(String(v))).join(','));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/csv'}));
+  a.download = S.csv.name.replace(/\.csv$/i, '') + '_predictions.csv'; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- manual entry ---------- */
+async function buildForm() {
+  const box = $('#fields'); box.innerHTML = '<p class="hint">Loading fields…</p>';
+  try {
+    const sc = await schema(S.stage);
+    box.innerHTML = sc.features.map(f => {
+      const v = S.manual[f.name] ?? f.default, id = 'f_' + f.name.replace(/\W+/g, '_');
+      const input = f.type === 'numeric'
+        ? `<input id="${id}" data-name="${esc(f.name)}" type="number" step="${f.integer ? 1 : 'any'}" value="${v}" required><small>Typical range ${f.min}–${f.max}</small>`
+        : `<select id="${id}" data-name="${esc(f.name)}">${f.options.map(o => `<option value="${o.value}" ${o.value == v ? 'selected' : ''}>${esc(o.label)}${f.type === 'categorical' ? ' (' + o.value + ')' : ''}</option>`).join('')}</select>`;
+      return `<div class="field"><label for="${id}">${esc(f.name)}</label>${input}</div>`;
+    }).join('');
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$('#fields').addEventListener('input', e => { if (e.target.dataset.name) S.manual[e.target.dataset.name] = e.target.value; });
+$('#reset').onclick = () => { S.manual = {}; $('#manout').innerHTML = ''; buildForm(); };
+$('#mform').onsubmit = async e => {
+  e.preventDefault();
+  const features = {};
+  document.querySelectorAll('#fields [data-name]').forEach(el => features[el.dataset.name] = Number(el.value));
+  const body = {stage:S.stage, model:S.model, features};
+  $('#manout').innerHTML = '<p class="hint">Scoring…</p>';
+  try {
+    const [pr, wr] = await Promise.allSettled([api('/predict', body), api('/whatif', body)]);
+    if (pr.status === 'rejected') throw pr.reason;
+    S.last = {stage:body.stage, model:body.model, features, p:pr.value.p_dropout};
+    showResult(pr.value, wr.status === 'fulfilled' ? wr.value : null, wr.status === 'rejected' ? 'What-if failed: ' + wr.reason.message : '');
+  } catch (err) { $('#manout').innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+};
+function showResult(r, w, werr) {
+  const hi = r.label === 'Dropout', top = (r.contributions || []).slice(0, 8);
+  const max = Math.max(...top.map(c => Math.abs(c.value)), 1e-9);
+  $('#manout').innerHTML = `
+  <div class="mt"><h2>Result</h2>
+    <div class="row mt"><span class="big">${pct(r.p_dropout)}</span><span class="tag ${hi ? 'd' : 'g'}">${hi ? 'Likely to drop out' : 'Likely to graduate'}</span></div>
+    <div class="meter mt"><i style="width:${r.p_dropout*100}%"></i><b></b></div>
+    <p class="hint">${modelName(r.model)}, ${STAGES[r.stage-1].name}. The line marks the 50% threshold.</p>
+  </div>
+  <div class="mt"><h3>What drives this prediction</h3>
+    <p class="hint">Red pushes toward dropout, green toward graduating. Scale differs between model families, so compare bars within one result only.</p>
+    ${!top.length ? '<p class="err">No explanation was returned for this model.</p>' : top.map(c => `<div class="contrib"><span>${esc(c.feature)}</span><span class="track"><i class="${c.value >= 0 ? 'p' : 'n'}" style="width:${Math.abs(c.value)/max*50}%"></i></span><span class="num">${c.value.toFixed(3)}</span></div>`).join('')}
+  </div>
+  <div class="mt"><h3>Other models on the same student</h3>
+    <ul class="plain">${Object.entries(r.others || {}).filter(([m]) => m !== 'ensemble').map(([m, p]) => `<li>${modelName(m)}: ${pct(p)}</li>`).join('')}</ul>
+  </div>
+  <div class="mt"><h3>Changes that would lower the risk</h3>
+    ${werr ? `<p class="err">${esc(werr)}</p>` : w.changes.length ? `<ul class="plain">${w.changes.map(c => `<li>${esc(c.change)}: ${pct(c.p_before)} to ${pct(c.p_after)}${c.flips ? ' <span class="tag g">flips to graduate</span>' : ''}</li>`).join('')}</ul>`
+      : '<p class="hint">No single change we tested lowers this student\'s risk.</p>'}
+    <p class="hint">These are what the model associates with lower risk, not guaranteed outcomes.</p>
+  </div>
+  <div class="mt"><h3>Try your own what-if</h3>
+    <p class="hint">Change any value to see how this student's risk moves. Everything else stays as entered. If you raise approved units from 0, set that semester's grade too.</p>
+    <div class="grid mt" id="wi"></div>
+    <div id="wires" class="mt"></div>
+  </div>`;
+  initWhatIf();
+}
+
+/* ---------- what-if ---------- */
+const LEVERS = ['Tuition fees up to date', 'Scholarship holder', 'Debtor',
+  'Curricular units 1st sem (approved)', 'Curricular units 1st sem (grade)',
+  'Curricular units 2nd sem (approved)', 'Curricular units 2nd sem (grade)'];
+let wiTimer, wiToken = 0;
+async function initWhatIf() {
+  const L = S.last, box = $('#wi'), out = $('#wires');
+  try {
+    const sc = await schema(L.stage);
+    const specs = LEVERS.map(n => sc.features.find(f => f.name === n)).filter(Boolean);
+    box.innerHTML = specs.map(f => {
+      const v = L.features[f.name], id = 'w_' + f.name.replace(/\W+/g, '_');
+      let input, entered = v;
+      if (f.type === 'numeric') {
+        const enr = f.name.replace('(approved)', '(enrolled)');
+        const max = f.name.endsWith('(approved)') && L.features[enr] != null ? ` max="${L.features[enr]}"` : '';
+        input = `<input id="${id}" data-wi="${esc(f.name)}" type="number" min="0" step="${f.integer ? 1 : 'any'}"${max} value="${v}">`;
+      } else {
+        const hit = f.options.find(o => o.value == v); if (hit) entered = hit.label;
+        input = `<select id="${id}" data-wi="${esc(f.name)}">${f.options.map(o => `<option value="${o.value}" ${o.value == v ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+      }
+      return `<div class="field"><label for="${id}">${esc(f.name)}</label>${input}<small>Entered: ${esc(entered)}</small></div>`;
+    }).join('');
+    box.oninput = () => { clearTimeout(wiTimer); wiTimer = setTimeout(runWhatIf, 300); };
+    out.innerHTML = '<p class="hint">Change a value above to see the effect.</p>';
+  } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+async function runWhatIf() {
+  const L = S.last, out = $('#wires'); if (!L || !out) return;
+  const scenario = {...L.features}; let changed = 0;
+  document.querySelectorAll('#wi [data-wi]').forEach(el => {
+    const v = Number(el.value);
+    if (el.value !== '' && !isNaN(v)) { scenario[el.dataset.wi] = v; if (v !== L.features[el.dataset.wi]) changed++; }
+  });
+  if (!changed) { out.innerHTML = '<p class="hint">Change a value above to see the effect.</p>'; return; }
+  const token = ++wiToken;
+  try {
+    const res = await api('/predict_batch', {stage:L.stage, model:L.model, rows:[scenario]});
+    if (token !== wiToken) return;
+    const x = res.results[0];
+    if (x.error) { out.innerHTML = `<p class="err">${esc(x.error)}</p>`; return; }
+    const d = (x.p_dropout - L.p) * 100, flips = x.label !== (L.p >= 0.5 ? 'Dropout' : 'Graduate');
+    out.innerHTML = `
+      <div class="cmp"><span>As entered</span><span class="meter"><i style="width:${L.p*100}%"></i><b></b></span><span class="num">${pct(L.p)}</span></div>
+      <div class="cmp"><span>With changes</span><span class="meter"><i style="width:${x.p_dropout*100}%"></i><b></b></span><span class="num">${pct(x.p_dropout)}</span></div>
+      <p><strong>${Math.abs(d) < 0.05 ? 'Risk is unchanged.' : `Risk ${d < 0 ? 'falls' : 'rises'} by ${Math.abs(d).toFixed(1)} percentage points.`}</strong>
+      <span class="tag ${x.label === 'Dropout' ? 'd' : 'g'}">${x.label === 'Dropout' ? 'Likely to drop out' : 'Likely to graduate'}</span>
+      ${flips ? ' The prediction changes.' : ''}</p>
+      <p class="hint">${changed} value${changed > 1 ? 's' : ''} changed. This is the model's estimate, not a guaranteed outcome.</p>`;
+  } catch (e) { if (token === wiToken) out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+drawSelectors(); checkHealth(); buildForm();
+</script>
+</body>
+</html>

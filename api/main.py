@@ -14,9 +14,11 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.schemas import ModelName, PredictRequest, PredictResponse, WhatIfResponse, stage_schema
+from pydantic import BaseModel, Field
+
+from api.schemas import ModelName, PredictRequest, PredictResponse, WhatIfResponse, stage_schema, Stage, validate_features
 from src.loading import BASE_MODELS, RESULTS_PATH, STAGE_NAMES, STAGES, load_stage_df, public_name
-from src.predict import MODEL_NAMES, load_models, p_dropout_batch, predict, to_matrix
+from src.predict import MODEL_NAMES, load_models, p_dropout_batch, predict, to_matrix, label_for
 from src.whatif import whatif
 
 # query/path strings aren't coerced into Literal[1, 2, 3], so use bounded ints there
@@ -25,7 +27,6 @@ StagePath = Annotated[int, Path(ge=1, le=3)]
 
 DEFAULT_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 STATE = {}
-
 
 def load_results():
     """metrics.json and test_predictions.csv from eval/run_bench.py (None if not generated yet)."""
@@ -81,6 +82,25 @@ def whatif_endpoint(req: PredictRequest):
     return {"stage": req.stage, "model": req.model, "p_before": p_before,
             "changes": whatif(req.stage, req.model, req.features)}
 
+class BatchRequest(BaseModel):
+    stage: Stage
+    model: ModelName = "ensemble"
+    rows: list[dict[str, float | None]] = Field(max_length=5000)
+
+@app.post("/predict_batch")
+def predict_batch(req: BatchRequest):
+    results, good = [], []
+    for i, row in enumerate(req.rows):
+        feats = {k: v for k, v in row.items() if v is not None}  # blank/non-numeric cells arrive as null
+        problems = validate_features(req.stage, feats)
+        results.append({"row": i, "p_dropout": None, "label": None, "error": "; ".join(problems) or None})
+        if not problems:
+            good.append(i)
+    if good:
+        X = to_matrix(req.stage, [req.rows[i] for i in good])
+        for i, p in zip(good, p_dropout_batch(req.stage, req.model, X)):
+            results[i].update(p_dropout=float(p), label=label_for(float(p)))
+    return {"stage": req.stage, "model": req.model, "results": results}
 
 def _student_summary(r, model):
     return {
