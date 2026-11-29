@@ -1,0 +1,24 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # origins the BROWSER loads the frontend from (must match the web port below)
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5180,http://127.0.0.1:5180}
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # address the browser uses to reach the API
+        VITE_API_URL: ${VITE_API_URL:-http://127.0.0.1:8000}
+    ports:
+      - "5180:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

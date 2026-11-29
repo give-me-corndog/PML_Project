@@ -1,0 +1,19 @@
+.git
+.gitignore
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.venv
+venv
+
+# frontend has its own image/context
+frontend
+
+# not needed at runtime
+Raw_Dataset
+docs
+tests
+*.ipynb
+repo_layout.txt
+train_linearboost.py
+README.md
