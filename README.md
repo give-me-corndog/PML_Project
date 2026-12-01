@@ -1,4 +1,4 @@
-*Note: Report is in the uploaded as 'PML Project Report.pdf'*
+*Note: Report is uploaded as 'PML Project Report.pdf'*
 
 # Student Dropout Predictor
 
