@@ -1,3 +1,5 @@
+*Note: Report is in the uploaded as 'PML Project Report.pdf'*
+
 # Student Dropout Predictor
 
 Predicts the chance that a university student drops out, using machine-learning models written from scratch (no off-the-shelf XGBoost, AdaBoost or Random Forest libraries). The project has three parts:
