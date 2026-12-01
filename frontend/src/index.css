@@ -58,7 +58,6 @@
   --series-2: #009595;
   --series-3: #fe640b;
   --series-4: #2867e4;
-  --series-ensemble: var(--muted-foreground);
 }
 
 .dark {

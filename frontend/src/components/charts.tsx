@@ -16,7 +16,6 @@ export function ModelMark({ model, cx = 6, cy = 6, r = 4.5, stroke = 'var(--card
     case 'square': return <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} rx={1.5} fill={fill} stroke={stroke} strokeWidth={2} />
     case 'diamond': return <path d={`M${cx} ${cy - r * 1.3}L${cx + r * 1.3} ${cy}L${cx} ${cy + r * 1.3}L${cx - r * 1.3} ${cy}Z`} fill={fill} stroke={stroke} strokeWidth={2} />
     case 'triangle': return <path d={`M${cx} ${cy - r * 1.3}L${cx + r * 1.25} ${cy + r}L${cx - r * 1.25} ${cy + r}Z`} fill={fill} stroke={stroke} strokeWidth={2} strokeLinejoin="round" />
-    case 'ring': return <circle cx={cx} cy={cy} r={r - 0.5} fill="var(--card)" stroke={fill} strokeWidth={2.5} />
     default: return <circle cx={cx} cy={cy} r={r} fill={fill} stroke={stroke} strokeWidth={2} />
   }
 }
@@ -90,7 +89,6 @@ export function MetricLineChart({ data, models, highlight, label }: {
                 name={modelName(m)}
                 stroke={SERIES_COLOR[m]}
                 strokeWidth={m === highlight ? 3 : 2}
-                strokeDasharray={m === 'ensemble' ? '6 4' : undefined}
                 strokeOpacity={dim ? 0.3 : 1}
                 connectNulls
                 isAnimationActive={false}

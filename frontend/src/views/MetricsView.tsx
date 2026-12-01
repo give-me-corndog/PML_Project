@@ -16,7 +16,7 @@ const METRICS: { value: MetricKey; label: string; long: string }[] = [
   { value: 'accuracy', label: 'Accuracy', long: 'Share of all test students classified correctly' },
   { value: 'roc_auc', label: 'ROC AUC', long: 'How well the risk score ranks dropouts above graduates' },
 ]
-const ALL_MODELS: ModelId[] = [...BASE_MODELS, 'ensemble']
+const ALL_MODELS: ModelId[] = BASE_MODELS
 const fmt = (v: number | null | undefined) => (v == null ? '—' : v.toFixed(3))
 
 export function MetricsView({ api, model, stage }: Props) {
@@ -44,7 +44,7 @@ export function MetricsView({ api, model, stage }: Props) {
           <h3>{meta.label} by semester</h3>
           <Segmented label="Metric" value={metric} options={METRICS.map(({ value, label }) => ({ value, label }))} onChange={setMetric} />
         </div>
-        <p className="hint">{meta.long}. More semester data makes every model better.{metric === 'cv_f1_mean' && ' The ensemble has no CV score.'}</p>
+        <p className="hint">{meta.long}. More semester data makes every model better.</p>
         <MetricLineChart
           label={meta.label}
           highlight={model}

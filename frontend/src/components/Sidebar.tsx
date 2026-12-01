@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { Api, ModelId, StageId } from '../lib/api'
 import { MODELS, STAGES, modelPath } from '../lib/constants'
 import { useResource } from '../lib/useResource'
@@ -9,13 +8,10 @@ interface Props {
   stage: StageId
   onModel: (m: ModelId) => void
   onStage: (s: StageId) => void
-  onApiBase: (base: string) => void
 }
 
-export function Sidebar({ api, model, stage, onModel, onStage, onApiBase }: Props) {
-  const [draft, setDraft] = useState(api.base)
-  const [nonce, setNonce] = useState(0)
-  const health = useResource(`health|${api.base}|${nonce}`, api.health)
+export function Sidebar({ api, model, stage, onModel, onStage }: Props) {
+  const health = useResource(`health|${api.base}`, api.health)
 
   return (
     <aside className="sidebar">
@@ -40,16 +36,6 @@ export function Sidebar({ api, model, stage, onModel, onStage, onApiBase }: Prop
         </fieldset>
         <div className="hint">Model used</div>
         <code className="path">{modelPath(model, stage)}</code>
-      </section>
-
-      <section className="panel">
-        <form onSubmit={e => { e.preventDefault(); onApiBase(draft); setNonce(n => n + 1) }}>
-          <label htmlFor="api-base" className="hint">API address</label>
-          <div className="inline-row">
-            <input id="api-base" type="text" value={draft} onChange={e => setDraft(e.target.value)} spellCheck={false} />
-            <button type="submit" className="ghost small">Connect</button>
-          </div>
-        </form>
         <p className={`status ${health.error ? 'err' : health.data ? 'ok' : ''}`} aria-live="polite">
           {health.loading && 'Checking connection…'}
           {health.error}

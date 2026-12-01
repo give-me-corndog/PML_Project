@@ -135,7 +135,7 @@ function StudentDetail({ api, row, stage, model, onClose, onExplain }: {
             {d.in_test_set ? 'In the test set, so no model saw this student during training.' : <strong>In the training set: the models have seen this student, so these scores are optimistic.</strong>}
           </p>
           <div className="mt">
-            {[...BASE_MODELS, 'ensemble' as const].map(m => (
+            {BASE_MODELS.map(m => (
               <div className={`cmp ${m === model ? 'cmp-current' : ''}`} key={m}>
                 <span>{modelName(m)}</span><Meter p={d.p_by_model[m]} size="sm" /><span className="num">{pct(d.p_by_model[m])}</span>
               </div>

@@ -55,12 +55,6 @@ export function ManualView({ api, model, stage, prefill, onClearPrefill }: Props
 
   const groups = useMemo(() => (schema.data ? groupFeatures(schema.data.features) : []), [schema.data])
 
-  // the what-if panel belongs to the displayed result, whose stage may differ from the selected one
-  const resultSchema = useResource(
-    result ? `schema|${api.base}|${result.stage}` : null,
-    () => api.schema(result!.stage),
-  )
-
   function currentFeatures(): Features {
     return Object.fromEntries((schema.data?.features ?? []).map(f => [f.name, Number(values[f.name] ?? f.default)]))
   }
@@ -171,7 +165,7 @@ export function ManualView({ api, model, stage, prefill, onClearPrefill }: Props
 
           <div className="mt">
             <h3>Every model on this student</h3>
-            {[...BASE_MODELS, 'ensemble' as const].map(m => {
+            {BASE_MODELS.map(m => {
               const p = m === result.model ? result.pred.p_dropout : result.pred.others[m]
               if (p == null) return null
               return (
@@ -200,10 +194,8 @@ export function ManualView({ api, model, stage, prefill, onClearPrefill }: Props
             <p className="hint">These are what the model associates with lower risk, not guaranteed outcomes.</p>
           </div>
 
-          {resultSchema.data && (
-  <WhatIfPanel key={`${result.stage}|${result.model}|${JSON.stringify(result.features)}`}
-    api={api} schema={resultSchema.data} stage={result.stage} model={result.model} features={result.features} p={result.pred.p_dropout} />
-)}
+          <WhatIfPanel key={`${result.stage}|${result.model}|${JSON.stringify(result.features)}`}
+            api={api} schema={schema.data!} stage={result.stage} model={result.model} features={result.features} p={result.pred.p_dropout} />
         </div>
       )}
     </section>

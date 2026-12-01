@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createApi, type Features, type ModelId, type StageId } from './lib/api'
 import { MODELS } from './lib/constants'
 import { readStored, writeStored } from './lib/useResource'
@@ -19,6 +19,7 @@ const TABS: { id: Tab; label: string }[] = [
 type Theme = 'light' | 'dark' | 'system'
 const THEMES: { value: Theme; label: string }[] = [{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'System' }]
 const DEFAULT_API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
+const api = createApi(DEFAULT_API)
 
 const tabFromHash = (): Tab => {
   const h = window.location.hash.slice(1)
@@ -26,7 +27,6 @@ const tabFromHash = (): Tab => {
 }
 
 export default function App() {
-  const [base, setBase] = useState(() => readStored('api-base', DEFAULT_API))
   const [model, setModel] = useState<ModelId>(() => {
     const m = readStored('model', 'xgboost')
     return MODELS.some(x => x.id === m) ? (m as ModelId) : 'xgboost'
@@ -37,8 +37,6 @@ export default function App() {
   })
   const [tab, setTab] = useState<Tab>(tabFromHash)
   const [prefill, setPrefill] = useState<(Prefill & { n: number }) | null>(null)
-
-  const api = useMemo(() => createApi(base), [base])
 
   const [theme, setThemeState] = useState<Theme>(() => {
     const t = readStored('theme', 'system')
@@ -84,7 +82,6 @@ export default function App() {
         api={api} model={model} stage={stage}
         onModel={m => { setModel(m); writeStored('model', m) }}
         onStage={s => { setStage(s); writeStored('stage', String(s)) }}
-        onApiBase={b => { setBase(b); writeStored('api-base', b) }}
       />
 
       <main className="panel">

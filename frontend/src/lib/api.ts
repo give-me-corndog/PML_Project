@@ -1,6 +1,6 @@
 // Typed client for the FastAPI service in api/main.py (feature/api-linearboost branch).
 
-export type ModelId = 'xgboost' | 'adaboost' | 'rf' | 'linearboost' | 'ensemble'
+export type ModelId = 'xgboost' | 'adaboost' | 'rf' | 'linearboost'
 export type StageId = 1 | 2 | 3
 export type Label = 'Dropout' | 'Graduate'
 export type Features = Record<string, number>

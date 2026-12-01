@@ -1,5 +1,3 @@
-Link to Report: https://docs.google.com/document/d/1OSLztC1X4JzbGTAP5s8H_3Ub6iCMYvPV1CBF74pECO0/edit?usp=sharing
-
 # Student Dropout Predictor
 
 Predicts the chance that a university student drops out, using machine-learning models written from scratch (no off-the-shelf XGBoost, AdaBoost or Random Forest libraries). The project has three parts:
@@ -16,7 +14,6 @@ Predicts the chance that a university student drops out, using machine-learning 
 | AdaBoost | Boosted categorical-aware decision trees |
 | Random Forest | Bagged decision trees |
 | LinearBoost | AdaBoost over SEFR linear learners (`src/linearboost.py`) |
-| Ensemble | Equal-weight average of the four, unless a tuned `Models/Ensemble_Models/ensemble_<stage>.joblib` exists |
 
 Each model is trained for three **stages**, which decide which features are available:
 
@@ -139,7 +136,7 @@ ALLOWED_ORIGINS=http://localhost:5180,http://127.0.0.1:5180 uvicorn api.main:app
 | `npm run preview` | Serves the built site locally |
 | `npm run lint` | Runs ESLint |
 
-The API address can be changed in the app's sidebar (it is remembered per browser) or set at build time with `VITE_API_URL`.
+The frontend talks to `http://127.0.0.1:8000` by default. To use another address, set `VITE_API_URL` when starting or building it (for example `VITE_API_URL=http://myhost:8000 npm run dev`).
 
 ## Running the tests
 
@@ -157,12 +154,12 @@ The app has a sidebar and four tabs. Tabs are linked by the URL hash (`#csv`, `#
 
 ### Sidebar
 
-- **Model**: XGBoost, AdaBoost, Random Forest, LinearBoost or the Ensemble. Every tab uses the selected model.
+- **Model**: XGBoost, AdaBoost, Random Forest or LinearBoost. Every tab uses the selected model.
 - **Student's semester**: which stage's models and features to use. Every tab uses this choice.
-- **API address**: where the backend lives, with a **Connect** button. Underneath, a status line shows "Connected: N models loaded", or an error if the API can't be reached. It also warns when the benchmark results are missing.
+- **Connection status**: a line under the model path shows "Connected: N models loaded", or an error if the API can't be reached. It also warns when the benchmark results are missing.
 - **Theme** (top right): light, dark or system.
 
-Your model, semester, API address and theme are saved in the browser.
+Your model, semester and theme are saved in the browser.
 
 ### Upload CSV
 
@@ -186,8 +183,8 @@ Score one student.
 - It starts from the **typical student**: the training median for numbers and the most common value for categories. Fields you change are highlighted. **Reset to typical student** puts everything back.
 - Click **Predict** to see:
   - the risk percentage, a meter with the 50% threshold marked, and the predicted label;
-  - **What drives this prediction**: bars for the top features. Red pushes toward dropout and green toward graduating. How the bars are computed depends on the model: weighted tree votes for AdaBoost, weighted linear evidence for LinearBoost, and for Random Forest, XGBoost and the Ensemble, the change in risk when a feature is reset to the typical student's value. Bar scales differ between models, so only compare bars within one result. If the student matches the typical student on every feature that matters, those three models show all-zero bars, and the page says so;
-  - **Every model on this student**: the risk from all five models;
+  - **What drives this prediction**: bars for the top features. Red pushes toward dropout and green toward graduating. How the bars are computed depends on the model: weighted tree votes for AdaBoost, weighted linear evidence for LinearBoost, and for Random Forest and XGBoost, the change in risk when a feature is reset to the typical student's value. Bar scales differ between models, so only compare bars within one result. If the student matches the typical student on every feature that matters, those two models show all-zero bars, and the page says so;
+  - **Every model on this student**: the risk from all four models;
   - **Changes that would lower the risk**: the API's top suggestions, such as bringing tuition fees up to date or passing one more unit, with the new risk and whether it flips the prediction to Graduate;
   - **Try your own what-if**: edit tuition status, scholarship, debt, approved units and grades, and the risk is re-scored live. If you raise approved units from 0, also set that semester's grade.
 - If you change the model or semester after predicting, the result stays on screen with a notice. Click the link in it to predict again with the new choice.
@@ -206,7 +203,7 @@ Browse the held-out test split (20% of the data, stratified, the same for every 
 
 ### Model comparison
 
-- A line chart of one metric across the three semesters for every model. Switch between test F1, cross-validated F1, precision, recall, accuracy and ROC AUC.
+- A line chart of one metric across the three semesters for each model. Switch between test F1, cross-validated F1, precision, recall, accuracy and ROC AUC.
 - A full table per semester, with the best score in each column in bold. The semester you selected is marked.
 - Confusion matrices for the selected model, one per semester.
 
