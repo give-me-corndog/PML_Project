@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import type { Api, Feature, Features, ModelId, PredictResponse, StageId, WhatIfResponse } from '../lib/api'
 import { BASE_MODELS, RESET_EXPLAINED, modelName, pct, stageName } from '../lib/constants'
 import { useResource } from '../lib/useResource'
-import { LabelTag, Loading, Meter, Notice } from '../components/ui'
+import { FeatureName, FieldLabel, LabelTag, Loading, Meter, Notice, OptionSelect } from '../components/ui'
 import { WhatIfPanel } from './WhatIfPanel'
 
 export interface Prefill { features: Features; source: string }
@@ -113,19 +113,17 @@ export function ManualView({ api, model, stage, prefill, onClearPrefill }: Props
                   const changed = values[f.name] !== undefined && Number(values[f.name]) !== f.default
                   return (
                     <div className={`field ${changed ? 'changed' : ''}`} key={f.name}>
-                      <label htmlFor={fieldId(f.name)}>{f.name}</label>
+                      <FieldLabel name={f.name} htmlFor={fieldId(f.name)} />
                       {f.type === 'numeric' ? (
                         <>
                           <input id={fieldId(f.name)} type="number" required step={f.integer ? 1 : 'any'} value={v} onChange={e => set(e.target.value)} />
                           <small>Typical range {f.min}–{f.max}</small>
                         </>
                       ) : (
-                        <select id={fieldId(f.name)} value={v} onChange={e => set(e.target.value)}>
-                          {!f.options?.some(o => String(o.value) === v) && <option value={v}>Unknown code {v}</option>}
-                          {f.options?.map(o => (
-                            <option key={o.value} value={o.value}>{o.label}{f.type === 'categorical' ? ` (${o.value})` : ''}</option>
-                          ))}
-                        </select>
+                        <OptionSelect id={fieldId(f.name)} value={v} onChange={set} options={[
+                          ...(f.options?.some(o => String(o.value) === v) ? [] : [{ value: v, label: `Unknown code ${v}` }]),
+                          ...(f.options ?? []).map(o => ({ value: String(o.value), label: f.type === 'categorical' ? `${o.label} (${o.value})` : o.label })),
+                        ]} />
                       )}
                     </div>
                   )
@@ -229,7 +227,7 @@ function Contributions({ result, showAll, onShowAll }: { result: Result; showAll
           </p>
           {top.map(c => (
             <div className="contrib" key={c.feature}>
-              <span>{c.feature}<small className="hint"> = {result.features[c.feature]}</small></span>
+              <span><FeatureName name={c.feature} /><small className="hint"> = {result.features[c.feature]}</small></span>
               <span className="track"><i className={c.value >= 0 ? 'pos' : 'neg'} style={{ width: `${(Math.abs(c.value) / max) * 50}%` }} /></span>
               <span className="num">{c.value > 0 ? '+' : ''}{c.value.toFixed(3)}</span>
             </div>

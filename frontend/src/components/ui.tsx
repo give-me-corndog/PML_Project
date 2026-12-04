@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import type { Label } from '../lib/api'
 import { pct } from '../lib/constants'
+import { featureHelp, featureLabel } from '../lib/features'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui-kit/select'
 
 /** Horizontal risk bar with a tick at the 50% decision threshold. */
 export function Meter({ p, size = 'md' }: { p: number; size?: 'sm' | 'md' | 'lg' }) {
@@ -40,5 +42,53 @@ export function Segmented<T extends string>({ value, options, onChange, label }:
         </button>
       ))}
     </div>
+  )
+}
+
+/** Small "i" button that shows `text` on hover or keyboard focus. */
+export function InfoTip({ text, about }: { text: string; about: string }) {
+  return (
+    <span className="infotip">
+      <button type="button" aria-label={`About ${about}`}>i</button>
+      <span role="tooltip">{text}</span>
+    </span>
+  )
+}
+
+/** A feature's display name plus its explanation tooltip. */
+export function FeatureName({ name }: { name: string }) {
+  const label = featureLabel(name)
+  const help = featureHelp(name)
+  return <span className="feature-name">{label}{help && <InfoTip text={help} about={label} />}</span>
+}
+
+/** Form label for a feature field: the label itself stays clickable, the tooltip sits beside it. */
+export function FieldLabel({ name, htmlFor }: { name: string; htmlFor: string }) {
+  const label = featureLabel(name)
+  const help = featureHelp(name)
+  return (
+    <div className="field-label">
+      <label htmlFor={htmlFor}>{label}</label>
+      {help && <InfoTip text={help} about={label} />}
+    </div>
+  )
+}
+
+/** shadcn Select for a list of string-valued options (drop-in for a native <select>). */
+export function OptionSelect({ id, value, onChange, options, label, className }: {
+  id?: string
+  value: string
+  onChange: (v: string) => void
+  options: { value: string; label: string }[]
+  label?: string
+  className?: string
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger id={id} aria-label={label} className={className}><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+      </SelectContent>
+    </Select>
   )
 }

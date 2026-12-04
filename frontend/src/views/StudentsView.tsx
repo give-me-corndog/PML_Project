@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Api, Features, ModelId, StageId, StudentFilter } from '../lib/api'
 import { BASE_MODELS, modelName, pct, stageName } from '../lib/constants'
 import { useResource } from '../lib/useResource'
-import { LabelTag, Loading, Meter, Notice, Segmented } from '../components/ui'
+import { FeatureName, LabelTag, Loading, Meter, Notice, OptionSelect, Segmented } from '../components/ui'
 
 interface Props {
   api: Api
@@ -41,12 +41,10 @@ export function StudentsView({ api, model, stage, onExplain }: Props) {
 
       <div className="bar">
         <Segmented label="Filter" value={filter} options={FILTERS} onChange={v => reset(() => setFilter(v))} />
-        <label>Sort by{' '}
-          <select className="auto" value={sort} onChange={e => reset(() => setSort(e.target.value as 'risk' | 'row'))}>
-            <option value="risk">Highest risk</option>
-            <option value="row">Dataset row</option>
-          </select>
-        </label>
+        <span className="inline-row">Sort by
+          <OptionSelect label="Sort by" className="w-auto" value={sort} onChange={v => reset(() => setSort(v as 'risk' | 'row'))}
+            options={[{ value: 'risk', label: 'Highest risk' }, { value: 'row', label: 'Dataset row' }]} />
+        </span>
         <form className="inline-row" onSubmit={e => { e.preventDefault(); if (lookup.trim() !== '' && Number.isInteger(Number(lookup))) setSelected(Number(lookup)) }}>
           <label htmlFor="lookup" className="sr-only">Open dataset row</label>
           <input id="lookup" type="number" min={0} placeholder="Any row #" value={lookup} onChange={e => setLookup(e.target.value)} className="narrow" />
@@ -150,7 +148,7 @@ function StudentDetail({ api, row, stage, model, onClose, onExplain }: {
             <summary>All {Object.keys(d.features).length} features</summary>
             <dl className="kv">
               {Object.entries(d.features).map(([k, v]) => (
-                <div key={k}><dt>{k}</dt><dd>{display(k, v)}</dd></div>
+                <div key={k}><dt><FeatureName name={k} /></dt><dd>{display(k, v)}</dd></div>
               ))}
             </dl>
           </details>

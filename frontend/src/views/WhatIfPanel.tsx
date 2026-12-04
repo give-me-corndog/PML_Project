@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Api, BatchResult, Features, ModelId, StageId, StageSchema } from '../lib/api'
 import { LEVERS, pct } from '../lib/constants'
-import { LabelTag, Meter, Notice } from '../components/ui'
+import { FieldLabel, LabelTag, Meter, Notice, OptionSelect } from '../components/ui'
 
 interface Props {
   api: Api
@@ -54,10 +54,10 @@ export function WhatIfPanel({ api, schema, stage, model, features, p }: Props) {
           const enrolled = f.name.endsWith('(approved)') ? features[f.name.replace('(approved)', '(enrolled)')] : undefined
           return (
             <div className={`field ${draft[f.name] !== undefined && Number(draft[f.name]) !== features[f.name] ? 'changed' : ''}`} key={f.name}>
-              <label htmlFor={id}>{f.name}</label>
+              <FieldLabel name={f.name} htmlFor={id} />
               {f.type === 'numeric'
                 ? <input id={id} type="number" min={0} max={enrolled} step={f.integer ? 1 : 'any'} value={v} onChange={e => set(e.target.value)} />
-                : <select id={id} value={v} onChange={e => set(e.target.value)}>{f.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
+                : <OptionSelect id={id} value={v} onChange={set} options={(f.options ?? []).map(o => ({ value: String(o.value), label: o.label }))} />}
               <small>Entered: {entered}{enrolled !== undefined && ` · ${enrolled} enrolled`}</small>
             </div>
           )

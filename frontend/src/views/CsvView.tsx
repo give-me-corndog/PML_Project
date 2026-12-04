@@ -3,7 +3,7 @@ import type { Api, BatchResult, Features, ModelId, StageId } from '../lib/api'
 import { modelName, pct, stageName } from '../lib/constants'
 import { downloadText, parseCsv, toCsv, type ParsedCsv } from '../lib/csv'
 import { useResource } from '../lib/useResource'
-import { LabelTag, Loading, Meter, Notice } from '../components/ui'
+import { LabelTag, Loading, Meter, Notice, OptionSelect } from '../components/ui'
 import { RiskHistogram } from '../components/charts'
 
 interface Props {
@@ -181,12 +181,10 @@ export function CsvView({ api, model, stage, onExplain }: Props) {
 
           <div className="bar">
             <label className="check"><input type="checkbox" checked={flaggedOnly} onChange={e => { setFlaggedOnly(e.target.checked); setPage(0) }} /> Show flagged only</label>
-            <label>Sort by{' '}
-              <select value={sort} onChange={e => { setSort(e.target.value as 'risk' | 'row'); setPage(0) }} className="auto">
-                <option value="risk">Highest risk</option>
-                <option value="row">CSV order</option>
-              </select>
-            </label>
+            <span className="inline-row">Sort by
+              <OptionSelect label="Sort by" className="w-auto" value={sort} onChange={v => { setSort(v as 'risk' | 'row'); setPage(0) }}
+                options={[{ value: 'risk', label: 'Highest risk' }, { value: 'row', label: 'CSV order' }]} />
+            </span>
             <button type="button" className="ghost" onClick={download}>Download results as CSV</button>
           </div>
 
