@@ -152,17 +152,21 @@ export function ManualView({ api, model, stage, prefill, onClearPrefill }: Props
             </Notice>
           )}
           <h2>Result</h2>
-          <div className="row mt">
-            <span className="big">{pct(result.pred.p_dropout)}</span>
+          <div className="verdict mt">
             <LabelTag label={result.pred.label} long />
+            <div className={`verdict-score ${result.pred.p_dropout >= 0.5 ? 'risk' : 'safe'}`}>
+              <span className="big">{pct(result.pred.p_dropout)}</span>
+              <span className="verdict-caption">dropout risk<small>{result.pred.p_dropout >= 0.5 ? 'at or above the 50% line, so flagged as a likely dropout' : 'below the 50% line, so not flagged as a dropout'}</small></span>
+            </div>
           </div>
           <div className="mt"><Meter p={result.pred.p_dropout} size="lg" /></div>
-          <p className="hint">{modelName(result.model)}, {stageName(result.stage)}. The line marks the 50% threshold. Scores are not calibrated probabilities.</p>
+          <div className="meter-scale" aria-hidden="true"><span>0% · low risk</span><span>50% line</span><span>high risk · 100%</span></div>
+          <p className="hint">{modelName(result.model)}, {stageName(result.stage)}. Higher means more likely to drop out. Scores rank students by risk; they are not calibrated probabilities.</p>
 
           <Contributions result={result} showAll={showAll} onShowAll={() => setShowAll(true)} />
 
           <div className="mt">
-            <h3>Every model on this student</h3>
+            <h3>Dropout risk from every model</h3>
             {BASE_MODELS.map(m => {
               const p = m === result.model ? result.pred.p_dropout : result.pred.others[m]
               if (p == null) return null

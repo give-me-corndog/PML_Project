@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 /** Horizontal risk bar with a tick at the 50% decision threshold. */
 export function Meter({ p, size = 'md' }: { p: number; size?: 'sm' | 'md' | 'lg' }) {
   return (
-    <span className={`meter meter-${size}`} role="img" aria-label={`Risk ${pct(p)}`}>
+    <span className={`meter meter-${size} ${p >= 0.5 ? 'meter-risk' : 'meter-safe'}`} role="img" aria-label={`Dropout risk ${pct(p)}`}>
       <i style={{ width: `${Math.max(0, Math.min(1, p)) * 100}%` }} />
       <b />
     </span>

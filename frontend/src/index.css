@@ -270,6 +270,17 @@
   .meter-sm { @apply inline-block h-2 w-28; }
   .meter-md { @apply h-3; }
   .meter-lg { @apply h-4; }
+  .meter-safe i { @apply bg-safe; }
+  .meter-scale { @apply mt-1 grid grid-cols-3 text-xs text-muted-foreground; }
+  .meter-scale span:nth-child(2) { @apply text-center; }
+  .meter-scale span:last-child { @apply text-right; }
+  .verdict { @apply grid gap-2 justify-items-start; }
+  .verdict .tag { @apply px-3 py-0.5 text-sm; }
+  .verdict-score { @apply flex items-end gap-3; }
+  .verdict-score.safe .big { @apply text-safe; }
+  .verdict-score.risk .big { @apply text-destructive; }
+  .verdict-caption { @apply grid pb-1 text-base font-semibold leading-tight text-foreground; }
+  .verdict-caption small { @apply text-xs font-normal text-muted-foreground; }
   .big { @apply text-5xl font-extrabold leading-none tracking-tight text-foreground tabular-nums; }
   .tag { @apply inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-px text-xs font-semibold; }
   .tag-risk { @apply border-destructive/40 bg-destructive/10 text-destructive; }
