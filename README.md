@@ -152,6 +152,16 @@ pytest
 
 `tests/test_api.py` starts the real app, so it needs the models, datasets and `results/` in place.
 
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`:
+
+1. **Backend tests**: installs `requirements.txt` on Python 3.12 and runs `pytest`.
+2. **Frontend lint and build**: runs `npm ci`, `npm run lint` and `npm run build` on Node 22.
+3. **Docker build and smoke test**: runs only if the first two pass. Builds both images with Docker Compose, starts the API and waits for `/health` to report healthy.
+
+Results appear in the repository's **Actions** tab.
+
 ## Frontend guide
 
 The app has a sidebar and four tabs. Tabs are linked by the URL hash (`#csv`, `#manual`, `#students`, `#metrics`), so you can bookmark them.
