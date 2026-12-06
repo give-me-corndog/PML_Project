@@ -1,8 +1,8 @@
-*Note: Report is uploaded as 'PML Project Report.pdf'*
+*Note: The project report is at [`report/PML-Group-Report.pdf`](report/PML-Group-Report.pdf).*
 
 # Student Dropout Predictor
 
-Predicts the chance that a university student drops out, using machine-learning models written from scratch (no off-the-shelf XGBoost, AdaBoost or Random Forest libraries). The project has three parts:
+Predicts the chance that a university student drops out, using machine-learning models written from scratch (no off-the-shelf XGBoost or Random Forest libraries; AdaBoost uses scikit-learn's boosting loop around our own decision tree). The project has three parts:
 
 - **Models** trained on the UCI *Predict Students' Dropout and Academic Success* dataset (id 697).
 - **A FastAPI service** (`api/`) that loads the saved models and serves predictions, explanations, what-if scenarios and benchmark results.
@@ -39,6 +39,8 @@ Processed_Datasets/ Cleaned CSVs for each stage
 results/            metrics.json, test_predictions.csv, comparison.md (from eval.run_bench)
 frontend/           React + Vite + TypeScript web app
 tests/              pytest tests for the API and LinearBoost
+report/             Final project report (PDF)
+.github/workflows/  CI pipeline (GitHub Actions)
 Dockerfile, docker-compose.yml   Container setup
 ```
 
