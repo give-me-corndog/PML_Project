@@ -8,6 +8,8 @@ Predicts the chance that a university student drops out, using machine-learning 
 - **A FastAPI service** (`api/`) that loads the saved models and serves predictions, explanations, what-if scenarios and benchmark results.
 - **A React web app** (`frontend/`) for scoring a CSV of students, entering one student by hand, browsing the held-out test set and comparing models.
 
+**Live demo:** https://vyoj--student-dropout-predictor-web.us-east.modal.run (deployed on Modal with `modal deploy modal_app.py`; the first request after an idle period takes a minute while the container starts).
+
 ## The models
 
 | Model | Notes |
@@ -20,6 +22,10 @@ Predicts the chance that a university student drops out, using machine-learning 
 A from-scratch **logistic regression** (`src/logreg.py`, trained by `train_logreg.py`) is included as a baseline. It one-hot encodes the categorical features, standardises the numeric ones, and is fitted by Newton's method with an L2 penalty. It appears in the benchmark results (`results/`) for comparison only: the app, the API and the ensemble do not use it.
 
 A from-scratch **CatBoost** (`src/catboost.py`, `train_catboost.py`) is scored separately with `python -m eval.run_catboost_bench` and is not used by the app or the ensemble.
+
+A from-scratch **RBF SVM** with its own SMO solver (`src/svm.py`, `train_svm.py`) is scored separately with `python -m eval.run_svm_bench` and is not used by the app or the ensemble.
+
+Two simple baselines set the floor: a **majority-class** predictor and a **single custom decision tree** with `max_depth` tuned by 5-fold CV (`python -m eval.report_figures`).
 
 Each model is trained for three **stages**, which decide which features are available:
 
@@ -37,13 +43,19 @@ A prediction is a risk score between 0 and 1. A score of 0.5 or higher is labell
 api/                FastAPI app (main.py) and request/response schemas
 src/                Model loading, prediction, what-if engine, from-scratch models, labels.json
 eval/run_bench.py   Scores every saved model on one fixed split and writes results/
+eval/run_svm_bench.py, eval/run_catboost_bench.py   Same, for the SVM and CatBoost
 eval/fairness.py    Bias audit and failure cases from the test-set predictions
+eval/report_figures.py   Recreates the report's Figures 1-4 and the single-tree baseline
 xgboost_scratch_mod.py   From-scratch XGBoost (also needed to load the saved XGBoost models)
+train_*.py          Training scripts (LinearBoost, logistic regression, SVM, CatBoost)
+*.ipynb             DataCleaning, AdaBoost + single tree, Random Forest notebooks
+Raw_Dataset/        UCI data.csv (input to DataCleaning.ipynb)
 Models/             Saved .joblib models, one per model and stage
 Processed_Datasets/ Cleaned CSVs for each stage
-results/            metrics.json, test_predictions.csv, comparison.md (from eval.run_bench)
+results/            metrics.json, test_predictions.csv, comparison.md, fairness and figures
 frontend/           React + Vite + TypeScript web app
-tests/              pytest tests for the API, LinearBoost and logistic regression
+tests/              pytest tests for the API, LinearBoost, logistic regression, SVM and CatBoost
+modal_app.py        Cloud deployment on Modal
 report/             Final project report (PDF)
 .github/workflows/  CI pipeline (GitHub Actions)
 Dockerfile, docker-compose.yml   Container setup
@@ -269,10 +281,37 @@ Requests are validated against the stage's schema: every feature must be present
 - **Docker build fails at `npm run build`:** the build type-checks, which the dev server doesn't. Fix the reported TypeScript error.
 - **"Port is already allocated":** stop your local uvicorn and Vite before using Docker. They use the same ports.
 
-## Retraining
+## Reproducing the results from scratch
 
-The saved models in `Models/` come from the training notebooks and scripts (`AdaBoost_and_TreeBaseline.ipynb`, `RandomForest.ipynb`, `xgboost_scratch_mod.py`, `train_linearboost.py`, and `train_logreg.py` for the logistic regression baseline). All of them use the same split settings (`TEST_SIZE`, `SPLIT_SEED`, `CV_SEED` in `src/loading.py`), so scores are comparable. After retraining, run `python -m eval.run_bench` to refresh `results/`, then restart the API (or rebuild the Docker image).
+Run every command from the repo root, with `requirements.txt` installed (Python 3.12). All scripts share the split settings in `src/loading.py` (`TEST_SIZE`, `SPLIT_SEED`, `CV_SEED`), so their scores are comparable.
+
+| Step | Command |
+|---|---|
+| 1. Prepare the data | Put `data.csv` in `Raw_Dataset/` (see [Data](#data)), then run `DataCleaning.ipynb`. It removes the Enrolled students and writes the three stage datasets to `Processed_Datasets/` |
+| 2. Retrain AdaBoost | Run `AdaBoost_and_TreeBaseline.ipynb` |
+| 3. Retrain Random Forest | Run `RandomForest.ipynb` |
+| 4. Retrain XGBoost | `python xgboost_scratch_mod.py` |
+| 5. Retrain LinearBoost | `python train_linearboost.py` |
+| 6. Retrain logistic regression | `python train_logreg.py` |
+| 7. Retrain the SVM | `python train_svm.py` |
+| 8. Retrain CatBoost | `python train_catboost.py` |
+| 9. Results tables (report Tables 2-4) | `python -m eval.run_bench`, `python -m eval.run_svm_bench`, `python -m eval.run_catboost_bench` |
+| 10. Bias audit and failure cases (Tables 6-7) | `python -m eval.fairness` |
+| 11. Figures 1-4 and the single-tree baseline | `pip install matplotlib` (tested with 3.11.2), then `python -m eval.report_figures --stratified-tree`. Writes `results/figures/` and `results/single_tree.json` |
+| 12. Tests | `pytest -q` |
+
+Steps 2-8 overwrite the saved models in `Models/`. To reproduce the report's numbers without retraining, skip them and run steps 9-11 on the models already in the repo. After retraining, restart the API (or rebuild the Docker image) so it serves the new models.
+
+The report's single-tree numbers use stratified 5-fold CV (seed 420), hence `--stratified-tree`. Without the flag, the tree is tuned on the same (non-stratified) folds as the other models, which gives slightly different numbers.
+
+**Seeds.** The train/test split uses seed 67 (stratified 80/20), cross-validation uses seed 420, and permutation importance uses seed 0, so every number is deterministic.
+
+**Hardware.** Everything runs on a laptop CPU with no GPU. The benchmark with 5-fold CV takes a few minutes and the figure script about 15 seconds on an Apple M-series laptop. Retraining runs the full hyperparameter grids (listed in the report, Appendix C) and takes longer.
 
 ## Data
 
-UCI Machine Learning Repository, *Predict Students' Dropout and Academic Success* (dataset 697). Category labels in `src/labels.json` come from the dataset's variable descriptions. Occupation codes were not machine-checked, and any code missing from the map is shown as "Code <n>".
+UCI Machine Learning Repository, *Predict Students' Dropout and Academic Success* (dataset 697): https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success (Realinho et al., 2022, *Data* 7(11), 146, https://doi.org/10.3390/data7110146). It is licensed CC BY 4.0.
+
+A copy of `data.csv` (about 0.5 MB) and the three processed stage CSVs are kept in the repo because the API, the tests and the Docker image need them to run. To start from the original source, download `data.csv` from the link above into `Raw_Dataset/`.
+
+Category labels in `src/labels.json` come from the dataset's variable descriptions. Occupation codes were not machine-checked, and any code missing from the map is shown as "Code <n>".
