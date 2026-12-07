@@ -88,7 +88,7 @@ def validate_features(stage, features):
 
 class PredictRequest(BaseModel):
     stage: Stage = Field(description="1 = at enrolment, 2 = after 1st semester, 3 = after 2nd semester")
-    model: ModelName = "ensemble"
+    model: ModelName = "xgboost"
     features: dict[str, float] = Field(description="every feature of the stage, keyed by name (see /schema/{stage})")
 
     @model_validator(mode="after")

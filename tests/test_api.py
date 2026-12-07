@@ -135,3 +135,9 @@ def test_cors(client):
     assert r.headers.get("access-control-allow-origin") == "http://localhost:5173"
     r = client.get("/health", headers={"Origin": "http://evil.example"})
     assert "access-control-allow-origin" not in r.headers
+
+
+def test_default_model_is_xgboost(client):
+    feats = student_features(client, 0, 3)
+    assert client.post("/predict", json={"stage": 3, "features": feats}).json()["model"] == "xgboost"
+    assert client.get("/students", params={"stage": 3, "limit": 1}).json()["model"] == "xgboost"

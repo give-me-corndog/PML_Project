@@ -84,7 +84,7 @@ def whatif_endpoint(req: PredictRequest):
 
 class BatchRequest(BaseModel):
     stage: Stage
-    model: ModelName = "ensemble"
+    model: ModelName = "xgboost"
     rows: list[dict[str, float | None]] = Field(max_length=5000)
 
 @app.post("/predict_batch")
@@ -116,7 +116,7 @@ def _student_summary(r, model):
 @app.get("/students")
 def students(
     stage: StageQuery = 3,
-    model: ModelName = "ensemble",
+    model: ModelName = "xgboost",
     filter: Literal["all", "misclassified", "disagree"] = "all",
     sort: Literal["risk", "row"] = "risk",
     limit: int = Query(50, ge=1, le=1000),
