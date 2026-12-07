@@ -19,6 +19,8 @@ Predicts the chance that a university student drops out, using machine-learning 
 
 A from-scratch **logistic regression** (`src/logreg.py`, trained by `train_logreg.py`) is included as a baseline. It one-hot encodes the categorical features, standardises the numeric ones, and is fitted by Newton's method with an L2 penalty. It appears in the benchmark results (`results/`) for comparison only: the app, the API and the ensemble do not use it.
 
+A from-scratch **CatBoost** (`src/catboost.py`, `train_catboost.py`) is scored separately with `python -m eval.run_catboost_bench` and is not used by the app or the ensemble.
+
 Each model is trained for three **stages**, which decide which features are available:
 
 | Stage | Name in the UI | Data used |

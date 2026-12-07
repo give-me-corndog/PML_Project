@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "generated_at": "2026-12-07T09:51:25+00:00",
+    "cv": {
+      "k": 5,
+      "seed": 420,
+      "metric": "f1_dropout"
+    },
+    "stages": {
+      "1": "At enrolment",
+      "2": "After 1st semester",
+      "3": "After 2nd semester"
+    }
+  },
+  "stages": {
+    "1": {
+      "f1_dropout": 0.7165775401069518,
+      "precision": 0.7256317689530686,
+      "recall": 0.7077464788732394,
+      "accuracy": 0.78099173553719,
+      "roc_auc": 0.866699063157224,
+      "confusion_matrix": {
+        "labels": [
+          "Dropout",
+          "Graduate"
+        ],
+        "matrix": [
+          [
+            201,
+            83
+          ],
+          [
+            76,
+            366
+          ]
+        ]
+      },
+      "params": {
+        "n_estimators": 500,
+        "learning_rate": 0.03,
+        "depth": 6,
+        "l2_leaf_reg": 10.0,
+        "auto_class_weights": "Balanced"
+      },
+      "n_ts_features": 9,
+      "cv_f1_mean": 0.723653281474695,
+      "cv_f1_std": 0.01885617917540378
+    },
+    "2": {
+      "f1_dropout": 0.8514492753623188,
+      "precision": 0.8768656716417911,
+      "recall": 0.8274647887323944,
+      "accuracy": 0.8870523415977961,
+      "roc_auc": 0.9431680581224907,
+      "confusion_matrix": {
+        "labels": [
+          "Dropout",
+          "Graduate"
+        ],
+        "matrix": [
+          [
+            235,
+            49
+          ],
+          [
+            33,
+            409
+          ]
+        ]
+      },
+      "params": {
+        "n_estimators": 500,
+        "learning_rate": 0.03,
+        "depth": 6,
+        "l2_leaf_reg": 10.0,
+        "auto_class_weights": "Balanced"
+      },
+      "n_ts_features": 9,
+      "cv_f1_mean": 0.8502896226720387,
+      "cv_f1_std": 0.012633858103605273
+    },
+    "3": {
+      "f1_dropout": 0.8860759493670886,
+      "precision": 0.9107806691449815,
+      "recall": 0.8626760563380281,
+      "accuracy": 0.9132231404958677,
+      "roc_auc": 0.9557070932381619,
+      "confusion_matrix": {
+        "labels": [
+          "Dropout",
+          "Graduate"
+        ],
+        "matrix": [
+          [
+            245,
+            39
+          ],
+          [
+            24,
+            418
+          ]
+        ]
+      },
+      "params": {
+        "n_estimators": 200,
+        "learning_rate": 0.1,
+        "depth": 6,
+        "l2_leaf_reg": 3.0,
+        "auto_class_weights": "Balanced"
+      },
+      "n_ts_features": 9,
+      "cv_f1_mean": 0.879213373483006,
+      "cv_f1_std": 0.011407730911522163
+    }
+  }
+}
