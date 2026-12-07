@@ -37,6 +37,7 @@ A prediction is a risk score between 0 and 1. A score of 0.5 or higher is labell
 api/                FastAPI app (main.py) and request/response schemas
 src/                Model loading, prediction, what-if engine, from-scratch models, labels.json
 eval/run_bench.py   Scores every saved model on one fixed split and writes results/
+eval/fairness.py    Bias audit and failure cases from the test-set predictions
 xgboost_scratch_mod.py   From-scratch XGBoost (also needed to load the saved XGBoost models)
 Models/             Saved .joblib models, one per model and stage
 Processed_Datasets/ Cleaned CSVs for each stage
@@ -102,6 +103,8 @@ python -m eval.run_bench --no-cv    # test-set metrics only, much faster
 ```
 
 The Test-set students and Model comparison tabs need `results/`. The other tabs work without it.
+
+For the bias audit and failure cases, run `python -m eval.fairness` after `eval.run_bench`. It writes `results/fairness.md`, `results/fairness.csv` and `results/failure_cases.md`.
 
 ### 2. Frontend (`frontend/`)
 
