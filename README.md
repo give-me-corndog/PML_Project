@@ -17,6 +17,8 @@ Predicts the chance that a university student drops out, using machine-learning 
 | Random Forest | Bagged decision trees |
 | LinearBoost | AdaBoost over SEFR linear learners (`src/linearboost.py`) |
 
+A from-scratch **logistic regression** (`src/logreg.py`, trained by `train_logreg.py`) is included as a baseline. It one-hot encodes the categorical features, standardises the numeric ones, and is fitted by Newton's method with an L2 penalty. It appears in the benchmark results (`results/`) for comparison only: the app, the API and the ensemble do not use it.
+
 Each model is trained for three **stages**, which decide which features are available:
 
 | Stage | Name in the UI | Data used |
@@ -38,7 +40,7 @@ Models/             Saved .joblib models, one per model and stage
 Processed_Datasets/ Cleaned CSVs for each stage
 results/            metrics.json, test_predictions.csv, comparison.md (from eval.run_bench)
 frontend/           React + Vite + TypeScript web app
-tests/              pytest tests for the API and LinearBoost
+tests/              pytest tests for the API, LinearBoost and logistic regression
 report/             Final project report (PDF)
 .github/workflows/  CI pipeline (GitHub Actions)
 Dockerfile, docker-compose.yml   Container setup
@@ -264,7 +266,7 @@ Requests are validated against the stage's schema: every feature must be present
 
 ## Retraining
 
-The saved models in `Models/` come from the training notebooks and scripts (`AdaBoost_and_TreeBaseline.ipynb`, `RandomForest.ipynb`, `xgboost_scratch_mod.py`, `train_linearboost.py`). All of them use the same split settings (`TEST_SIZE`, `SPLIT_SEED`, `CV_SEED` in `src/loading.py`), so scores are comparable. After retraining, run `python -m eval.run_bench` to refresh `results/`, then restart the API (or rebuild the Docker image).
+The saved models in `Models/` come from the training notebooks and scripts (`AdaBoost_and_TreeBaseline.ipynb`, `RandomForest.ipynb`, `xgboost_scratch_mod.py`, `train_linearboost.py`, and `train_logreg.py` for the logistic regression baseline). All of them use the same split settings (`TEST_SIZE`, `SPLIT_SEED`, `CV_SEED` in `src/loading.py`), so scores are comparable. After retraining, run `python -m eval.run_bench` to refresh `results/`, then restart the API (or rebuild the Docker image).
 
 ## Data
 

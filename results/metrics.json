@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-07T09:07:05+00:00",
+    "generated_at": "2026-12-07T09:47:42+00:00",
     "split": {
       "test_size": 0.2,
       "random_state": 67,
@@ -22,8 +22,12 @@
       "rf": "Random Forest",
       "xgboost": "XGBoost",
       "linearboost": "LinearBoost",
-      "ensemble": "Ensemble (mean)"
-    }
+      "ensemble": "Ensemble (mean)",
+      "logreg": "Logistic Regression (baseline)"
+    },
+    "baselines": [
+      "logreg"
+    ]
   },
   "stages": {
     "1": {
@@ -151,6 +155,31 @@
         },
         "cv_f1_mean": null,
         "cv_f1_std": null
+      },
+      "logreg": {
+        "f1_dropout": 0.7210884353741497,
+        "precision": 0.6973684210526315,
+        "recall": 0.7464788732394366,
+        "accuracy": 0.7741046831955923,
+        "roc_auc": 0.8676629915238033,
+        "confusion_matrix": {
+          "labels": [
+            "Dropout",
+            "Graduate"
+          ],
+          "matrix": [
+            [
+              212,
+              72
+            ],
+            [
+              92,
+              350
+            ]
+          ]
+        },
+        "cv_f1_mean": 0.7187335213379085,
+        "cv_f1_std": 0.02087181197891174
       }
     },
     "2": {
@@ -278,6 +307,31 @@
         },
         "cv_f1_mean": null,
         "cv_f1_std": null
+      },
+      "logreg": {
+        "f1_dropout": 0.852112676056338,
+        "precision": 0.852112676056338,
+        "recall": 0.852112676056338,
+        "accuracy": 0.8842975206611571,
+        "roc_auc": 0.9419332738512523,
+        "confusion_matrix": {
+          "labels": [
+            "Dropout",
+            "Graduate"
+          ],
+          "matrix": [
+            [
+              242,
+              42
+            ],
+            [
+              42,
+              400
+            ]
+          ]
+        },
+        "cv_f1_mean": 0.8577516252505127,
+        "cv_f1_std": 0.006424793792972819
       }
     },
     "3": {
@@ -405,6 +459,31 @@
         },
         "cv_f1_mean": null,
         "cv_f1_std": null
+      },
+      "logreg": {
+        "f1_dropout": 0.8845470692717584,
+        "precision": 0.8924731182795699,
+        "recall": 0.8767605633802817,
+        "accuracy": 0.9104683195592287,
+        "roc_auc": 0.9603355426677714,
+        "confusion_matrix": {
+          "labels": [
+            "Dropout",
+            "Graduate"
+          ],
+          "matrix": [
+            [
+              249,
+              35
+            ],
+            [
+              30,
+              412
+            ]
+          ]
+        },
+        "cv_f1_mean": 0.8773075923656449,
+        "cv_f1_std": 0.009963713957124408
       }
     }
   }
