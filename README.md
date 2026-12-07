@@ -221,7 +221,7 @@ Browse the held-out test split (20% of the data, stratified, the same for every 
 - A full table per semester, with the best score in each column in bold. The semester you selected is marked.
 - Confusion matrices for the selected model, one per semester.
 
-All metrics are for the Dropout class and come from `results/metrics.json`. The AdaBoost models were refit without categorical features, so their cross-validated scores here are lower than in the original notebook.
+All metrics are for the Dropout class and come from `results/metrics.json`.
 
 ### Frontend code layout
 
