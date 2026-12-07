@@ -1,13 +1,11 @@
 """Data/model paths, the shared train/test split, and a joblib loader with a __main__ unpickling shim."""
 import os
 import sys
-import warnings
 from functools import lru_cache
 
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.exceptions import InconsistentVersionWarning
 from sklearn.model_selection import train_test_split
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -98,11 +96,7 @@ def model_path(name, stage):
 
 def load_model(name, stage):
     _install_main_shim()
-    # AdaBoost joblibs were saved with scikit-learn 1.8.0; predictions are verified identical on
-    # 1.9.x (eval/run_bench.py reproduces the notebook scores), so silence the version warning.
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", InconsistentVersionWarning)
-        return joblib.load(model_path(name, stage))
+    return joblib.load(model_path(name, stage))
 
 
 def dropout_col(model):
