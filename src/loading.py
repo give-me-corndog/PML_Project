@@ -34,6 +34,13 @@ MODEL_FILES = {
 }
 BASE_MODELS = list(MODEL_FILES)
 
+# Baselines are scored by eval/run_bench.py for comparison only. They are kept out of BASE_MODELS,
+# so the app, the API and the ensemble do not use them.
+BASELINE_FILES = {
+    "logreg": "LogisticRegression_Models/logreg_{}.joblib",
+}
+BASELINE_MODELS = list(BASELINE_FILES)
+
 CATEGORICAL_FEATURES = [
     "Marital status", "Application mode", "Course", "Daytime/evening attendance\t",
     "Previous qualification", "Nacionality", "Mother's qualification", "Father's qualification",
@@ -85,7 +92,8 @@ def _install_main_shim():
 
 
 def model_path(name, stage):
-    return os.path.join(MODELS_PATH, MODEL_FILES[name].format(STAGE_SUFFIX[stage]))
+    files = {**MODEL_FILES, **BASELINE_FILES}
+    return os.path.join(MODELS_PATH, files[name].format(STAGE_SUFFIX[stage]))
 
 
 def load_model(name, stage):
